@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Rubra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#050505; --ink:#f6ece8; --dim:rgba(246,236,232,.58); --faint:rgba(246,236,232,.34);
+  --blood:#3a0610; --crimson:#c8101f; --ember:#ff3b3b; --glow:rgba(255,40,50,.45);
+  --cs:min(84vw,42dvh,460px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--void);color:var(--ink);font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px;border-radius:12px}
+
+/* ---------- background layers ---------- */
+#gl,#fx{position:fixed;inset:0;width:100%;height:100%;display:block}
+#gl{z-index:0}
+#fx{z-index:1;pointer-events:none}
+.scrim{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 45%,transparent 35%,rgba(5,5,5,.72) 100%)}
+body.nogl #gl{display:none}
+body.nogl::before,body.nogl::after{content:"";position:fixed;z-index:0;width:90vmax;height:90vmax;border-radius:50%;filter:blur(60px);opacity:.55}
+body.nogl::before{left:-30vmax;top:-30vmax;background:radial-gradient(closest-side,#6d0a16,transparent);animation:drift 40s ease-in-out infinite alternate}
+body.nogl::after{right:-35vmax;bottom:-35vmax;background:radial-gradient(closest-side,#4a0610,transparent);animation:drift 55s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(14vmax,10vmax) scale(1.15)}}
+
+/* ---------- layout ---------- */
+.app{position:relative;z-index:3;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;
+  padding:max(18px,env(safe-area-inset-top)) clamp(18px,4vw,48px) max(20px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.25rem;letter-spacing:-.03em}
+.brand svg{width:30px;height:30px;filter:drop-shadow(0 0 10px var(--glow))}
+.hd-right{display:flex;align-items:center;gap:10px}
+.chip{display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;font-size:.8rem;font-weight:600;color:var(--dim);
+  background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,120,120,.12);backdrop-filter:blur(10px)}
+.chip i{width:7px;height:7px;border-radius:50%;background:#555;transition:.4s}
+.chip.on i{background:var(--ember);box-shadow:0 0 10px 2px var(--glow)}
+.chip.on{color:var(--ink)}
+.icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--dim);
+  background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,120,120,.12);transition:.25s}
+.icon-btn:hover{color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,90,90,.5),0 0 22px -4px var(--glow)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:19px;height:19px}
+
+main{display:grid;place-items:center;align-content:center;gap:clamp(22px,4vh,40px);padding:clamp(16px,3vh,32px) 0}
+@media (min-width:920px){
+  :root{--cs:min(38vw,66dvh,500px)}
+  main{grid-template-columns:auto minmax(340px,520px);column-gap:clamp(48px,7vw,110px);justify-content:center}
+}
+
+/* ---------- cover ---------- */
+.cover{position:relative;width:var(--cs);height:var(--cs)}
+.halo{position:absolute;inset:-14%;border-radius:50%;filter:blur(26px);opacity:.55;
+  background:radial-gradient(closest-side,rgba(255,40,50,.5),rgba(160,10,25,.18) 60%,transparent 75%);transition:opacity .8s}
+.playing .halo{animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.95;transform:scale(1.06)}}
+.art{position:absolute;inset:0;border-radius:30px;overflow:hidden;background:linear-gradient(145deg,#1a0508,#0a0204);
+  box-shadow:0 40px 90px -30px rgba(220,20,35,.6),0 18px 40px -18px #000}
+.art::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,150,150,.16);background:linear-gradient(160deg,rgba(255,255,255,.1),transparent 35%)}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.art img.on{opacity:1;transform:scale(1)}
+.ph{position:absolute;inset:0;display:grid;place-items:center}
+.ph svg{width:34%;opacity:.5;filter:drop-shadow(0 0 18px var(--glow))}
+
+/* ---------- info ---------- */
+.info{width:min(100%,520px);display:flex;flex-direction:column;gap:clamp(20px,3.4vh,32px)}
+@media (max-width:919px){.info{text-align:center;align-items:center}}
+h1{font-weight:800;font-size:clamp(1.75rem,4.2vw,3.3rem);line-height:1.04;letter-spacing:-.04em;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance;padding-bottom:.08em}
+.artist{font-weight:500;font-size:clamp(1rem,1.6vw,1.2rem);color:var(--dim);letter-spacing:-.01em;margin-top:10px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cta{align-self:flex-start;padding:14px 26px;border-radius:999px;font-weight:700;font-size:.95rem;
+  background:linear-gradient(180deg,#e0212f,#8d0b18);box-shadow:0 10px 30px -8px var(--glow),inset 0 1px 0 rgba(255,255,255,.25);transition:.25s}
+.cta:hover{box-shadow:0 12px 40px -4px rgba(255,50,60,.7),inset 0 1px 0 rgba(255,255,255,.3)}
+.cta:active{transform:scale(.96)}
+@media (max-width:919px){.cta{align-self:center}}
+[data-state="idle"] .cta,[data-state="live"] .cta{display:none}
+[data-state="live"] .timeline,[data-state="live"] .controls{opacity:1;pointer-events:auto}
+.timeline,.controls{opacity:.28;pointer-events:none;transition:opacity .6s;width:100%}
+[data-state="setup"] .timeline,[data-state="setup"] .controls,
+[data-state="login"] .timeline,[data-state="login"] .controls{display:none}
+
+/* ---------- timeline ---------- */
+.bar{position:relative;height:26px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+.track{position:relative;width:100%;height:4px;border-radius:4px;background:rgba(255,255,255,.1)}
+.fill{position:absolute;inset:0;border-radius:inherit;transform-origin:left;transform:scaleX(0);
+  background:linear-gradient(90deg,#6d0813,#ff3b3b);box-shadow:0 0 14px var(--glow)}
+.knob{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 4px rgba(255,59,59,.35),0 0 18px var(--ember);opacity:0;transform:scale(.4);transition:.2s}
+.bar:hover .knob,.bar:focus-visible .knob,.bar.drag .knob{opacity:1;transform:scale(1)}
+.times{display:flex;justify-content:space-between;font-size:.8rem;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums;margin-top:2px}
+
+/* ---------- controls ---------- */
+.controls{display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,34px)}
+@media (min-width:920px){.controls{justify-content:flex-start;gap:30px}}
+.ctl{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:var(--dim);transition:color .25s,box-shadow .3s,transform .15s}
+.ctl svg{width:26px;height:26px}
+.ctl:hover{color:#fff;box-shadow:0 0 34px -2px var(--glow),inset 0 0 0 1px rgba(255,80,80,.35)}
+.ctl:active{transform:scale(.9)}
+.play{width:86px;height:86px;color:#fff;background:radial-gradient(circle at 35% 25%,#ff5a5a,#d3121f 45%,#7d0814);
+  box-shadow:0 14px 44px -8px rgba(255,40,50,.75),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -8px 18px rgba(60,0,8,.45)}
+.play svg{width:34px;height:34px}
+.play:hover{box-shadow:0 18px 60px -4px rgba(255,60,70,.95),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 18px rgba(60,0,8,.45)}
+.play .i-pause{display:none}
+.playing .play .i-play{display:none}
+.playing .play .i-pause{display:block}
+
+/* ---------- footer ---------- */
+footer{padding-top:18px;position:relative}
+footer::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,80,80,.35),transparent)}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:900px;margin:0 auto}
+.meta div{min-width:0}
+.meta dt{font-size:.74rem;font-weight:600;color:var(--faint);margin-bottom:4px}
+.meta dd{font-size:.9rem;font-weight:600;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:620px){.meta{grid-template-columns:1fr 1fr}.meta div:last-child{grid-column:1/-1}}
+
+/* ---------- toast & dialog ---------- */
+.toast{position:fixed;z-index:20;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  max-width:min(92vw,460px);padding:14px 20px;border-radius:18px;font-size:.9rem;font-weight:600;line-height:1.4;text-align:center;
+  background:rgba(24,4,8,.88);backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(255,80,80,.3),0 20px 50px -10px #000;transition:.4s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{margin:auto;width:min(92vw,480px);padding:28px;border:0;border-radius:26px;color:var(--ink);background:#0d0507;
+  box-shadow:0 0 0 1px rgba(255,80,80,.22),0 40px 100px -20px rgba(200,20,35,.5)}
+dialog::backdrop{background:rgba(3,0,1,.7);backdrop-filter:blur(6px)}
+dialog h2{font-size:1.35rem;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
+dialog p.hint{font-size:.85rem;color:var(--dim);line-height:1.5;margin-bottom:18px}
+dialog label{display:block;font-size:.8rem;font-weight:600;color:var(--dim);margin:14px 0 6px}
+.field{display:flex;gap:8px}
+input{width:100%;padding:13px 15px;border-radius:14px;border:0;font:inherit;font-size:.9rem;color:var(--ink);background:rgba(255,255,255,.05);
+  box-shadow:inset 0 0 0 1px rgba(255,120,120,.16)}
+input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--ember),0 0 20px -6px var(--glow)}
+.btn-s{padding:0 16px;border-radius:14px;font-weight:700;font-size:.85rem;background:rgba(255,255,255,.07);white-space:nowrap}
+.btn-s:hover{background:rgba(255,255,255,.12)}
+.row{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.row .cta{align-self:auto}
+.danger{color:#ff8a8a}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="scrim"></div>
+
+<div class="app" id="app" data-state="setup">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="14" stroke="url(#lg)" stroke-width="1.5"/><path d="M16 5l2.2 8.8L27 16l-8.8 2.2L16 27l-2.2-8.8L5 16l8.8-2.2z" fill="url(#lg)"/><defs><linearGradient id="lg" x1="4" y1="4" x2="28" y2="28"><stop stop-color="#ff6a6a"/><stop offset="1" stop-color="#a30c1a"/></linearGradient></defs></svg>
+      <span>Rubra</span>
+    </div>
+    <div class="hd-right">
+      <div class="chip" id="chip"><i></i><span id="chipText">Не подключено</span></div>
+      <button class="icon-btn" id="btnSettings" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <div class="cover" id="cover">
+      <div class="halo"></div>
+      <div class="art">
+        <div class="ph"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3l2.6 10.4L29 16l-10.4 2.6L16 29l-2.6-10.4L3 16l10.4-2.6z" fill="#ff4a4a" fill-opacity=".55"/></svg></div>
+        <img id="imgA" alt="" crossorigin="anonymous"><img id="imgB" alt="" crossorigin="anonymous">
+      </div>
+    </div>
+
+    <section class="info">
+      <div>
+        <h1 id="title">Нужен Client ID</h1>
+        <p class="artist" id="artist"></p>
+      </div>
+      <button class="cta" id="cta">Открыть настройки</button>
+
+      <div class="timeline">
+        <div class="bar" id="bar" role="slider" tabindex="0" aria-label="Позиция в треке" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+          <div class="track"><div class="fill" id="fill"></div><div class="knob" id="knob"></div></div>
+        </div>
+        <div class="times"><span id="tCur">0:00</span><span id="tLeft">-0:00</span></div>
+      </div>
+
+      <div class="controls">
+        <button class="ctl" id="btnPrev" aria-label="Предыдущий трек"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5.5v13a.8.8 0 01-1.3.6L10 12.6a.8.8 0 010-1.2l8.7-6.5a.8.8 0 011.3.6z"/></svg></button>
+        <button class="ctl play" id="btnPlay" aria-label="Воспроизведение">
+          <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a.9.9 0 001.4.8l10.2-6.8a.9.9 0 000-1.5L9.4 4.4A.9.9 0 008 5.2z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg>
+        </button>
+        <button class="ctl" id="btnNext" aria-label="Следующий трек"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5.5v13a.8.8 0 001.3.6l8.7-6.5a.8.8 0 000-1.2L5.3 4.9A.8.8 0 004 5.5z"/></svg></button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <dl class="meta">
+      <div><dt>Устройство</dt><dd id="mDevice">нет данных</dd></div>
+      <div><dt>Альбом</dt><dd id="mAlbum">нет данных</dd></div>
+      <div><dt>Статус</dt><dd id="mStatus">ожидание</dd></div>
+    </dl>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg">
+  <h2>Настройки</h2>
+  <p class="hint">Секретный ключ не нужен: вход идёт через PKCE. Client ID не секрет, он хранится только в этом браузере.</p>
+  <label for="cid">Spotify Client ID</label>
+  <input id="cid" autocomplete="off" spellcheck="false" placeholder="32 символа из Developer Dashboard">
+  <label for="ruri">Redirect URI для Dashboard</label>
+  <div class="field"><input id="ruri" readonly><button class="btn-s" id="copyUri" type="button">Копировать</button></div>
+  <div class="row">
+    <button class="btn-s danger" id="btnLogout" type="button">Отключить Spotify</button>
+    <button class="cta" id="btnSave" type="button">Сохранить</button>
+  </div>
+</dialog>
+
+<noscript><p style="position:relative;z-index:5;padding:24px">Для работы плеера нужен JavaScript.</p></noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* Можно вписать Client ID сюда или ввести в настройках приложения. */
+const CLIENT_ID_DEFAULT = '';
+
+const LS = window.localStorage;
+const $ = (s) => document.querySelector(s);
+const REDIRECT = location.origin + location.pathname;
+const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ======================================================================
+   SPOTIFY: OAuth (Authorization Code + PKCE, без секретов) и API
+   ====================================================================== */
+const clientId = () => LS.getItem('rubra.cid') || CLIENT_ID_DEFAULT;
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const rnd = (n) => b64u(crypto.getRandomValues(new Uint8Array(n)));
+
+async function login() {
+  const v = rnd(48), st = rnd(12);
+  LS.setItem('rubra.v', v); LS.setItem('rubra.st', st);
+  const ch = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({
+    client_id: clientId(), response_type: 'code', redirect_uri: REDIRECT,
+    code_challenge_method: 'S256', code_challenge: ch, scope: SCOPES, state: st
+  });
+}
+
+async function tokenRequest(extra) {
+  const r = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: clientId(), ...extra })
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error_description || j.error || 'token error');
+  LS.setItem('rubra.at', j.access_token);
+  if (j.refresh_token) LS.setItem('rubra.rt', j.refresh_token);
+  LS.setItem('rubra.exp', String(Date.now() + j.expires_in * 1000 - 60000));
+}
+
+async function handleCallback() {
+  const p = new URLSearchParams(location.search);
+  if (!p.has('code') && !p.has('error')) return;
+  const code = p.get('code'), err = p.get('error'), okState = p.get('state') === LS.getItem('rubra.st');
+  history.replaceState({}, '', REDIRECT);
+  if (err) return toast('Вход отменён или отклонён Spotify.');
+  if (!okState) return toast('Ошибка входа: не совпал параметр state. Попробуйте ещё раз.');
+  try {
+    await tokenRequest({ grant_type: 'authorization_code', code, redirect_uri: REDIRECT, code_verifier: LS.getItem('rubra.v') });
+  } catch (e) { toast('Не удалось войти: ' + e.message); }
+}
+
+let refreshing = null;
+async function token() {
+  if (!LS.getItem('rubra.rt')) return null;
+  if (Date.now() > +LS.getItem('rubra.exp')) {
+    refreshing = refreshing || tokenRequest({ grant_type: 'refresh_token', refresh_token: LS.getItem('rubra.rt') })
+      .catch(() => { logout(); }).finally(() => { refreshing = null; });
+    await refreshing;
+  }
+  return LS.getItem('rubra.at');
+}
+
+function logout() {
+  ['at', 'rt', 'exp', 'v', 'st'].forEach((k) => LS.removeItem('rubra.' + k));
+  S.mode = ''; applyMode();
+}
+
+async function api(method, path, { query, body } = {}, retry = true) {
+  const t = await token();
+  if (!t) throw { code: 'auth' };
+  const r = await fetch('https://api.spotify.com/v1' + path + (query ? '?' + new URLSearchParams(query) : ''), {
+    method, headers: { Authorization: 'Bearer ' + t, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (r.status === 204 || r.status === 202) return null;
+  if (r.status === 401 && retry) { LS.setItem('rubra.exp', '0'); return api(method, path, { query, body }, false); }
+  if (r.status === 429) throw { code: 'rate', retry: +r.headers.get('Retry-After') || 5 };
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok) throw { code: 'http', status: r.status, reason: j && j.error && j.error.reason, message: j && j.error && j.error.message };
+  return j;
+}
+
+function explain(e) {
+  if (e.code === 'auth') return 'Сессия Spotify закончилась. Подключите Spotify заново.';
+  if (e.code === 'rate') return 'Spotify просит подождать ' + e.retry + ' с. Слишком много запросов.';
+  if (e.reason === 'PREMIUM_REQUIRED') return 'Управление воспроизведением доступно только с Spotify Premium. Отображение трека работает и без него.';
+  if (e.reason === 'NO_ACTIVE_DEVICE' || e.status === 404) return 'Нет активного устройства. Откройте Spotify и запустите любой трек.';
+  if (e.status === 403) return 'Spotify отказал в доступе. Если приложение в режиме разработки, добавьте свой аккаунт в User Management.';
+  if (e instanceof TypeError) return 'Нет связи со Spotify. Проверьте интернет.';
+  return 'Ошибка Spotify' + (e.status ? ' (' + e.status + ')' : '') + (e.message ?
